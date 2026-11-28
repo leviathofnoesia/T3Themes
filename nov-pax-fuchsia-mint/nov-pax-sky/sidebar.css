@@ -1,0 +1,160 @@
+/* Sidebar threads for the Nov Pax theme. tick.mjs minifies this and appends it after chrome.css.
+   Rows are slim one-line glass strips tinted by their project (--pp). State tints take over --pc:
+   working = green shelf, settled = grey shelf, input/approval/request = mint attention pinned to the top, failed = coral pinned above that. */
+
+[data-slot=sidebar] {
+  /* Project tint, read from the monogram color. */
+  & :is(li[data-thread-item], [data-testid=sidebar-project-folder]) {
+    --pc: var(--pp, #7d8fd8);
+    &:has(svg[class*=gray-]) { --pp: #99a1af; }
+    &:has(svg[class*=red-]) { --pp: #ff6467; }
+    &:has(svg[class*=orange-]) { --pp: #ff8904; }
+    &:has(svg[class*=amber-]) { --pp: #ffb900; }
+    &:has(svg[class*=yellow-]) { --pp: #fdc700; }
+    &:has(svg[class*=lime-]) { --pp: #9ae600; }
+    &:has(svg[class*=green-]) { --pp: #05df72; }
+    &:has(svg[class*=emerald-]) { --pp: #00d492; }
+    &:has(svg[class*=teal-]) { --pp: #00d5be; }
+    &:has(svg[class*=cyan-]) { --pp: #00d3f2; }
+    &:has(svg[class*=sky-]) { --pp: #00bcff; }
+    &:has(svg[class*=blue-]) { --pp: #51a2ff; }
+    &:has(svg[class*=indigo-]) { --pp: #7c86ff; }
+    &:has(svg[class*=violet-]) { --pp: #a684ff; }
+    &:has(svg[class*=purple-]) { --pp: #c27aff; }
+    &:has(svg[class*=fuchsia-]) { --pp: #ed6aff; }
+    &:has(svg[class*=pink-]) { --pp: #fb64b6; }
+    &:has(svg[class*=rose-]) { --pp: #ff637e; }
+    &:has(img[src*="NkOTc3MD"]:not(.hidden)) { --pp: #d97706; }
+    &:has(img[src*="MwZDk0OD"]:not(.hidden)) { --pp: #0d9488; }
+    &:has(img[src*="MyNTYzZW"]:not(.hidden)) { --pp: #2563eb; }
+    &:has(img[src*="jZWE1ODBj"]:not(.hidden)) { --pp: #ea580c; }
+  }
+
+  /* The row is a plain holder; the card inside is the glass. */
+  & li[data-thread-item] {
+    margin: 0 2px !important;
+    padding: 1px 3px !important;
+    content-visibility: visible !important;
+  }
+  & li[data-thread-item] > [data-testid^=sidebar-row-],
+  & [data-testid=sidebar-project-folder] {
+    position: relative;
+    overflow: visible !important;
+    border-radius: 8px !important;
+    background: var(--ns, linear-gradient(100deg, rgb(from var(--pc) r g b / .24), rgb(from var(--pc) r g b / .07) 65%), #120c22a6) !important;
+    border: 1px solid rgb(from var(--pc) r g b / .32);
+    box-shadow: inset 0 1px #ffffff15;
+    backdrop-filter: var(--nb, var(--nlf) blur(3px) saturate(160%) brightness(.78));
+    color: #fff9f0;
+    &:hover { border-color: rgb(from var(--pc) r g b / .62); }
+  }
+
+  /* One line: icon · title · indicators · status. */
+  & [data-testid=sidebar-row-card] > div {
+    display: grid !important;
+    grid-template-columns: 16px minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 7px;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 5px 8px !important;
+    & > div:nth-child(-n+2) { display: contents !important; }
+    & > div:nth-child(n+3), & [data-testid^=thread-worktree-] { display: none !important; }
+    & > div:first-child > :first-child { grid-area: 1 / 1; }
+    & > div:first-child > :not(:first-child):not(:last-child) { display: none !important; }
+    & > div:first-child > :last-child { grid-area: 1 / 4; height: 18px; }
+    & > div:nth-child(2) > [dir] { grid-area: 1 / 2; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; line-height: 18px; color: #fff6ec; }
+    & > div:nth-child(2) > :not([dir]) { grid-area: 1 / 3; }
+    & :has(> [data-slot=project-monogram]), & [data-slot=project-monogram] { filter: none !important; opacity: 1 !important; }
+  }
+
+  /* Graveyard rows are the slim variant: same strip, flat markup. */
+  & [data-testid=sidebar-row-slim] {
+    display: flex !important;
+    align-items: center;
+    gap: 7px;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 5px 8px !important;
+    & [dir] { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; line-height: 18px; }
+    & > div > :last-child { height: 18px; }
+  }
+
+  /* Status: icon and time only, the word comes back for states that need you. */
+  & [data-testid^=sidebar-row-] span:has(> svg.lucide) {
+    font-size: 0 !important;
+    gap: 3px !important;
+    & > span { font-size: 10.5px !important; }
+    & > svg { width: 13px; height: 13px; }
+  }
+
+  /* Shelf headers: slimmer, and each shelf is its own tinted band. */
+  & :is([data-testid=sidebar-working-header], [data-testid=sidebar-snoozed-header], [data-testid=sidebar-settled-header]) {
+    height: auto !important;
+    margin-inline: 2px !important;
+    border-radius: 10px;
+    & > button { height: 26px !important; padding: 0 9px !important; }
+  }
+  & [data-testid=sidebar-working-header] { --band: 124 184 167; }
+  & [data-testid=sidebar-settled-header] { --band: 156 163 175; }
+  & li[data-thread-item]:has(> [data-sidebar-parent="shelf:working"]) { --band: 124 184 167; --pc: #7cd3ae; }
+  & li[data-thread-item]:has(> [data-sidebar-parent="shelf:settled"]) { --band: 156 163 175; --pc: #a3a9b4; }
+  & li[data-thread-item]:has(> [data-sidebar-parent="shelf:settled"]) > [data-testid^=sidebar-row-] { & [dir] { color: #d4d8de !important; } }
+  & :is([data-testid=sidebar-working-header], [data-testid=sidebar-settled-header], li[data-thread-item]:has(> [data-sidebar-parent^="shelf:"]:not([data-sidebar-parent="shelf:snoozed"]))) {
+    background: rgb(var(--band) / .2) !important;
+  }
+  & :is([data-testid=sidebar-working-header], [data-testid=sidebar-settled-header]) {
+    color: rgb(var(--band)) !important;
+    box-shadow: inset 0 1px rgb(var(--band) / .25);
+    &:has(+ li[data-thread-item] > [data-sidebar-parent^="shelf:"]) { border-radius: 10px 10px 0 0; }
+  }
+  & [data-testid=sidebar-working-header] button { color: #bdf0d8 !important; }
+  & [data-testid=sidebar-settled-header] button { color: #d1d5db !important; }
+  & li[data-thread-item]:has(> [data-sidebar-parent^="shelf:"]:not([data-sidebar-parent="shelf:snoozed"])) {
+    margin: 0 2px !important;
+    padding: 1px 4px !important;
+    &:not(:has(+ li[data-thread-item] > [data-sidebar-parent^="shelf:"])) { border-radius: 0 0 10px 10px; padding-bottom: 5px !important; }
+  }
+
+  /* Keep urgent threads pinned, with a short edge pulse and a persistent status label. */
+  & li[data-thread-item]:has(> :is([aria-label*=", Input,"], [aria-label*=", Request,"])) { --pc: var(--np-focus); order: -1; }
+  & li[data-thread-item]:has(> [aria-label*=", Approval,"]) { --pc: #ffd778; order: -1; }
+  & li[data-thread-item]:has(> [aria-label*=", Failed,"]) { --pc: #ff9f98; order: -2; }
+  & li[data-thread-item]:has(> :is([aria-label*=", Input,"], [aria-label*=", Approval,"], [aria-label*=", Request,"], [aria-label*=", Failed,"])) {
+    background: none !important;
+    margin: 2px 2px !important;
+    & > [data-testid^=sidebar-row-] { animation: npAttention 1.5s ease-out 2; border-color: rgb(from var(--pc) r g b / .7); }
+    & [dir] { color: var(--np-text) !important; }
+    & span:has(> svg.lucide) { font-size: 10.5px !important; color: var(--pc) !important; }
+    & span:has(> svg.lucide) > svg { color: var(--pc) !important; }
+  }
+
+  /* Resize rail: above the composer layer, and visible on hover. */
+  & [data-slot=sidebar-container] { z-index: 21 !important; }
+  & [data-slot=sidebar-rail] { cursor: col-resize !important; }
+  & [data-slot=sidebar-rail]:hover::after { width: 3px !important; background: var(--np-focus) !important; }
+
+  /* While the app updates, the footer's Update button turns into a wide status pill (a button
+     followed by its label). The footer is an 8-column icon grid, which squeezed the label into one
+     column and stacked it vertically; lift the pill onto its own full-width row above the icons. */
+  /* (CSS can't nest :has(), so these use plain child combinators; :nth-child(n) lifts the pill's
+     rule above the "everyone to row 2" rule.) */
+  & [data-slot=sidebar-footer] [data-slot=sidebar-menu]:has(> li > div > button + span) > li { grid-row: 2 !important; }
+  & [data-slot=sidebar-footer] [data-slot=sidebar-menu] > li:nth-child(n):has(> div > button + span) {
+    grid-row: 1 !important;
+    grid-column: 1 / -1 !important;
+    margin: 0 0 4px !important;
+    & > div, & div:has(> button + span) { width: 100%; min-width: 0; }
+    & div:has(> button + span) { backdrop-filter: var(--nb, var(--nlf) blur(4px) saturate(160%)); background: #2a0a2ecc !important; border: 1px solid var(--np-divider); }
+    & span { white-space: nowrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & li[data-thread-item] > [data-testid^=sidebar-row-] { animation: none !important; }
+  }
+}
+
+@keyframes npAttention {
+  from { box-shadow: inset 0 0 0 1px var(--pc); }
+  to { box-shadow: inset 0 0 0 1px transparent; }
+}
