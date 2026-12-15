@@ -21,16 +21,17 @@ const TOKENS = {
   "#120c22a6": "#fffaffb3", "#100c22a6": "#fffaffb8", "#5b0f5266": "#fdf4ff8c", "#23182eb3": "#fbf6fdc4",
   "#281a36db": "#fffaffdb", "#180f2dc7": "#fffaffd9", "#180f2d9e": "#fffaffc4", "#170e2854": "#fffaffb0",
   "#190e2928": "#fffaff94", "#100b224a": "#fffaff52", "#08051180": "#3b1d4a38", "#08051160": "#3b1d4a30",
-  "#02091448": "#2b123a24", "#e879f966": "#c026d340", "#2a0a2ecc": "#fdf2fecc", "#2a0a2ef2": "#fdf2fef2",
+  "#02091448": "#2b123a24", "#9b2d8a5c": "#fdf4ff8c", "#3a1a4a8c": "#fbf6fdc4", "#1f3a3a80": "#eefbf5b0", "#e879f966": "#c026d340", "#2a0a2ecc": "#fdf2fecc", "#2a0a2ef2": "#fdf2fef2",
 };
 // Dark glass dims what's behind it; light glass brightens it.
 const LITERALS = [
   ["brightness(.72)", "brightness(var(--qX,.72))"],
   ["brightness(.78)", "brightness(var(--qY,.78))"],
-  ["--np-backdrop-light,.78", "--np-backdrop-light,var(--qY,.78)"],
+  ["--np-backdrop-light,.85", "--np-backdrop-light,var(--qY,.85)"],
   ["--np-backdrop-light:.72", "--np-backdrop-light:var(--qX,.72)"],
 ];
-const LIGHT_LITERALS = "--qX:1.12;--qY:1.1";
+// Jewel glass (glass.mjs, sidebar.css) turns pastel: lighter stops, more body, no text shadow.
+const LIGHT_LITERALS = "--qX:1.12;--qY:1.1;--nj1:.95;--nj2:.88;--na:.8;--nts:0";
 // Work-log rows sit straight on the scene. Dark mode lights their text; light mode keeps the app's dark
 // text and frosts the row instead (the spread shadow pads it without moving the layout).
 const LIGHT_EXTRA = ":root:not(.dark) [data-timeline-row-kind]:not([data-timeline-row-kind=message])>div{background:#fbf6fdc4;box-shadow:0 0 0 6px #fbf6fdc4;border-radius:10px;backdrop-filter:blur(8px);text-shadow:none!important}";

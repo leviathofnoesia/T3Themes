@@ -1,3 +1,4 @@
+import { airshipCss } from "./airship.mjs";
 // Sky clock for the "Nov Pax · Fuchsia Mint" T3 Code theme (the Solarpunk Live scene in the Fuchsia Mint look).
 // Each run computes the real sun, moon and stars for this minute, redraws the sky and farm
 // layers, and rewrites the theme file. T3's server watches the themes folder and pushes the
@@ -16,7 +17,7 @@
 // Remove:
 //   Unregister-ScheduledTask -TaskName 'Nov Pax Sky Clock' -Confirm:$false
 //
-// Location comes from config.json beside this file (copy config.example.json): { "lat": 40.71, "lng": -74.01 }.
+// Location comes from config.json beside this file: { "lat": 40.71, "lng": -74.01 }.
 // Weather is the real current conditions there (weather.mjs, cached in weather.json).
 //
 // Files: sky.mjs (sky, stars, meteor showers, eclipses), farm.mjs (scenery split into baked /
@@ -30,7 +31,6 @@ import { sun, moon } from "./astro.mjs";
 import { skySvg } from "./sky.mjs";
 import { farmLayers } from "./farm.mjs";
 import { bake } from "./bake.mjs";
-import { fuchsiaMint } from "./fuchsia.mjs";
 import { withLight } from "./light.mjs";
 import { glassCss } from "./glass.mjs";
 import { clamp, dataUri, relightMatrix } from "./px.mjs";
@@ -95,7 +95,7 @@ const SCENE_W = "max(100vw,177.778vh)", SCENE_Y = `calc(100vh - ${SCENE_W} * .56
 // sidebar.css and agents.css are kept readable; strip comments and indentation before they ship.
 const minify = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").replace(/\s*([{};])\s*/g, "$1");
 const build = (front) => readFileSync(join(dir, "chrome.css"), "utf8") + minify(readFileSync(join(dir, "sidebar.css"), "utf8")) + glassCss() +
-  `/*np-scene*/:root{--np-sky:${dataUri(sky.svg)};--np-back:${dataUri(farm.back)};--np-front:${dataUri(front)}}` + krakenCss() +
+  `/*np-scene*/:root{--np-sky:${dataUri(sky.svg)};--np-back:${dataUri(farm.back)};--np-front:${dataUri(front)}}` + krakenCss() + airshipCss("[data-slot=sidebar]::after", env) +
   `[data-slot=sidebar-wrapper]::before{${fixed};background:${layer("--np-back")},${layer("--np-sky")},${sky.colors.top}}` +
   `[data-slot=sidebar]::before{${fixed};background:var(--theme-background-image) center ${SCENE_Y}/${SCENE_W} auto no-repeat;image-rendering:pixelated;filter:${relit}}` +
   agentCss(agentLayers(env), layer("--np-front"), fixed) + "/*np-scene-end*/";
@@ -113,13 +113,14 @@ if (arg("--html")) {
   writeFileSync(`${out}.css`, `html,body{margin:0;height:100%}i{position:fixed;inset:0}` +
     `.a{background:${dataUri(farm.back)} center bottom/cover no-repeat,${dataUri(sky.svg)} center bottom/cover no-repeat,${sky.colors.top}}` +
     `.b{background:url("${png}") center ${SCENE_Y}/${SCENE_W} auto no-repeat;image-rendering:pixelated;filter:${relit}}` +
+    `body{--theme-background-image:url("${png}")}` + airshipCss("b::after", env, 0) +
     `.c{background:${dataUri(farm.front)} center bottom/cover no-repeat}`);
-  writeFileSync(out, `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${name}.css"><i class=a></i><i class=b></i><i class=c></i>`);
+  writeFileSync(out, `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${name}.css"><i class=a></i><i class=b></i><b></b><i class=c></i>`);
   console.log(summary);
 } else {
-  // One theme: the scene and sidebar from here, the Fuchsia Mint palette and views on top.
   // light.mjs adds the light palette last, so it sees every UI color the dark theme ended up with.
-  const themeOf = (css) => withLight(fuchsiaMint({ ...JSON.parse(readFileSync(join(dir, "base.json"), "utf8")), css }, join(themesDir, "nov-pax-fuchsia-mint-src", "views.css")));
+  const views = readFileSync(join(dir, "views.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, " ");
+  const themeOf = (css) => withLight({ ...JSON.parse(readFileSync(join(dir, "base.json"), "utf8")), css: css + views });
   let theme = themeOf(css);
   // Busy scenes can crowd T3's 100k cap. Those keep as many critters as fit, dropping from the end.
   for (let n = 20; theme.css.length > 99000 && n >= 0; n -= 2) theme = themeOf(build(farmLayers({ ...env, critters: n }).front));

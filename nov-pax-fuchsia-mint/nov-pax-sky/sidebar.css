@@ -5,7 +5,7 @@
 [data-slot=sidebar] {
   /* Project tint, read from the monogram color. */
   & :is(li[data-thread-item], [data-testid=sidebar-project-folder]) {
-    --pc: var(--pp, #7d8fd8);
+    --pc: var(--pp, #e879f9);
     &:has(svg[class*=gray-]) { --pp: #99a1af; }
     &:has(svg[class*=red-]) { --pp: #ff6467; }
     &:has(svg[class*=orange-]) { --pp: #ff8904; }
@@ -40,32 +40,23 @@
   & [data-testid=sidebar-project-folder] {
     position: relative;
     overflow: visible !important;
-    border-radius: 8px !important;
-    background: var(--ns, linear-gradient(100deg, rgb(from var(--pc) r g b / .24), rgb(from var(--pc) r g b / .07) 65%), #120c22a6) !important;
-    border: 1px solid rgb(from var(--pc) r g b / .32);
+    border-radius: 10px !important;
+    background: var(--ns, linear-gradient(100deg, oklch(from var(--pc) var(--nj1, .56) calc(c * .88) h / .74), oklch(from var(--pc) var(--nj2, .4) calc(c * .6) h / .62) 75%)) !important;
+    border: 1px solid oklch(from var(--pc) .85 calc(c * .7) h / .5);
     box-shadow: inset 0 1px #ffffff15;
     backdrop-filter: var(--nb, var(--nlf) blur(3px) saturate(160%) brightness(.78));
     color: #fff9f0;
-    &:hover { border-color: rgb(from var(--pc) r g b / .62); }
+    &:hover { border-color: rgb(from var(--pc) r g b / .94); }
   }
 
-  /* One line: icon · title · indicators · status. */
+  /* Let T3 lay out the fields selected in Sidebar settings. */
   & [data-testid=sidebar-row-card] > div {
-    display: grid !important;
-    grid-template-columns: 16px minmax(0, 1fr) auto auto;
-    align-items: center;
-    column-gap: 7px;
     height: auto !important;
-    min-height: 0 !important;
     padding: 5px 8px !important;
-    & > div:nth-child(-n+2) { display: contents !important; }
-    & > div:nth-child(n+3), & [data-testid^=thread-worktree-] { display: none !important; }
-    & > div:first-child > :first-child { grid-area: 1 / 1; }
-    & > div:first-child > :not(:first-child):not(:last-child) { display: none !important; }
-    & > div:first-child > :last-child { grid-area: 1 / 4; height: 18px; }
-    & > div:nth-child(2) > [dir] { grid-area: 1 / 2; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; line-height: 18px; color: #fff6ec; }
-    & > div:nth-child(2) > :not([dir]) { grid-area: 1 / 3; }
-    & :has(> [data-slot=project-monogram]), & [data-slot=project-monogram] { filter: none !important; opacity: 1 !important; }
+    & [dir] { font-size: 13px; line-height: 18px; color: var(--np-text); }
+  }
+  & [data-sidebar-row]:is([aria-current=page], [aria-selected=true], [data-active=true], [class~="bg-sidebar-row-active"]) {
+    & [dir] { font-weight: 600; }
   }
 
   /* Graveyard rows are the slim variant: same strip, flat markup. */
@@ -97,7 +88,7 @@
   }
   & [data-testid=sidebar-working-header] { --band: 124 184 167; }
   & [data-testid=sidebar-settled-header] { --band: 156 163 175; }
-  & li[data-thread-item]:has(> [data-sidebar-parent="shelf:working"]) { --band: 124 184 167; --pc: #7cd3ae; }
+  & li[data-thread-item]:has(> [data-sidebar-parent="shelf:working"]) { --band: 124 184 167; --pc: #86efc0; }
   & li[data-thread-item]:has(> [data-sidebar-parent="shelf:settled"]) { --band: 156 163 175; --pc: #a3a9b4; }
   & li[data-thread-item]:has(> [data-sidebar-parent="shelf:settled"]) > [data-testid^=sidebar-row-] { & [dir] { color: #d4d8de !important; } }
   & :is([data-testid=sidebar-working-header], [data-testid=sidebar-settled-header], li[data-thread-item]:has(> [data-sidebar-parent^="shelf:"]:not([data-sidebar-parent="shelf:snoozed"]))) {
@@ -108,7 +99,7 @@
     box-shadow: inset 0 1px rgb(var(--band) / .25);
     &:has(+ li[data-thread-item] > [data-sidebar-parent^="shelf:"]) { border-radius: 10px 10px 0 0; }
   }
-  & [data-testid=sidebar-working-header] button { color: #bdf0d8 !important; }
+  & [data-testid=sidebar-working-header] button { color: #c6f7e2 !important; }
   & [data-testid=sidebar-settled-header] button { color: #d1d5db !important; }
   & li[data-thread-item]:has(> [data-sidebar-parent^="shelf:"]:not([data-sidebar-parent="shelf:snoozed"])) {
     margin: 0 2px !important;

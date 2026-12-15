@@ -1,7 +1,8 @@
+import { valleyColors, highlands, terraces, viaduct, meadow, riverside, homestead, garden, village } from "./valley.mjs";
 // Farm layers: the solarpunk valley in three parts.
 //   static  scenery that never moves, in daylight colors. bake.mjs rasterizes it to the theme's PNG
 //           background once per season; tick.mjs relights the PNG with a color-matrix filter.
-//   back    behind the scenery: overcast deck, lightning, clouds, airship, birds.
+//   back    behind the scenery: overcast deck, lightning, clouds and birds.
 //   front   everything that moves or glows: people, animals, train, rotors, lights, weather.
 // Sky areas stay transparent so the sky layer shows through.
 import { Px, rng, relight, anim, paint, mix, clamp, LINE_CSS } from "./px.mjs";
@@ -15,23 +16,23 @@ const SEASON = [
   [[2, 3, 4], "#8cc673", "#6aa95e", "#4c8a4c", "#e7b3ef"],
   [[5, 6, 7], "#79b866", "#5c9c56", "#417c45", "#ffbe98"],
   [[8, 9, 10], "#f2b15e", "#d9813f", "#a85a34", "#ffd25e"],
-  [[11, 0, 1], "#b9c6c4", "#93a39e", "#6f7f7a", "#ffffff"],
+  [[11, 0, 1], "#fff3de", "#8bbabd", "#47788a", "#ffffff"],
 ];
 export const seasonOf = (month) => SEASON.findIndex(([m]) => m.includes(month));
 
 const PAL = {
+  ...valleyColors,
   cn: "#294945", deep: "#287888", stream: "#5cd5c2", pv: "#24526c", pvh: "#7de5cd", lv: "#6bb657",
   cud: "#8f533b", cu: "#dc894f", cuf: "#f9b87c", flm: "#f585ba", fly: "#ffdf72", flc: "#82e4ce", flp: "#c399f4",
   cl: "#f7f2ea", cs: "#d9dcea", cb: "#bcc3da",
-  m1: "#97a3cb", m2: "#8290bd", ms: "#eceef8",
   t1: "#e0e5f1", t2: "#b6bfd9", tg: "#7ab690", tg2: "#5f9d7c", tw: "#7581a8",
   h1: "#90b5a4", h2: "#7ba694", tk: "#edf0f6", tp: "#aab3cc",
-  g1: "#9bd481", g2: "#75bb72", g3: "#569e68", g4: "#438758", g5: "#326b4c", g6: "#27573e",
+  g1: "#9bd481", g2: "#75bb72", g3: "#439a73", g4: "#317965", g5: "#226056", g6: "#27573e",
   e2: "#5e3f30", sd: "#e5d0a0", sd2: "#cdb487",
   w1: "#a5744f", w2: "#7a5238", w3: "#c99c6c",
   hw: "#f6ecd8", hw2: "#dccdb0", rf: "#5c9a5c", rf2: "#7fbb6c", sp: "#36518f", sp2: "#8098da",
-  gl: "#c6e8ef", gf: "#f4fbf8", wa: "#5b9cc4", wa2: "#86c2dc", wh: "#e8f8fb",
-  L: "#d0a3da", P: "#7d8fd8", T: "#6fb4c4", S: "#7cb8a7", G: "#8fbf8a", K: "#ffbe98",
+  gl: "#c6e8ef", gf: "#f4fbf8", wa: "#358fb2", wa2: "#72e1db", wh: "#e8f8fb",
+  L: "#ff80cd", P: "#ab91fb", T: "#54cafa", S: "#55e7bf", G: "#c7eb67", K: "#ffb570",
   yl: "#ffd25e", br: "#7a4d2a", rd: "#e46a5a", or: "#f39a4c", wt: "#fbf6ee", gy: "#a9b1ba", dk: "#2d3535",
   s1: "#f3cba9", s2: "#c98e66", s3: "#8a5a3f", r1: "#3a2a24", r2: "#b8643a", r3: "#efd9a0", r4: "#5a3a7a", pt: "#3f4c6d", p2: "#5d6b5b",
   fx: "#e98b4a", fw: "#fff1e0", ow: "#8a6a52", ow2: "#c9ab86", cat: "#4a4458", fr: "#7fbf6a", sn: "#c9d2ea",
@@ -40,9 +41,7 @@ const PAL = {
 const GLOW = { xw: "#ffd98e", xg: "#ffc970", xl: "#eab8f4", xf: "#ff9a4a", xF: "#ffe28a", xy: "#eaff9c", xP: "#a9b8ff", xT: "#93e4f0", xK: "#ffd2b4", xs: "#fff4d0", xo: "#ffe9a8" };
 export const RAINBOW = ["L", "P", "T", "S", "G", "K"];
 
-const PEAKS = [[36, 36], [140, 24], [246, 48], [350, 28], [466, 42], [604, 34]];
 export const ground = {
-  mtn: (x) => Math.min(176, ...PEAKS.map(([p, h]) => 174 - h + Math.abs(x - p) * 0.62)),
   far: (x) => 177 + 5 * Math.sin(x / 41) + 3 * Math.sin(x / 17 + 2),
   mid: (x) => 198 + 8 * Math.sin(x / 63 + 0.4) + 4 * Math.sin(x / 21 + 1.3),
   near: (x) => 241 + 5 * Math.sin(x / 50 + 2),
@@ -83,13 +82,10 @@ export function farmLayers(env) {
 
   to("b");
   weatherBack(ctx); // overcast deck, lightning
-  skyLife(ctx); // clouds, airship, birds, kite
+  skyLife(ctx); // clouds, birds, kite
   to("s");
 
-  // Mountains with snow caps and shaded east faces.
-  const m = L().hill("m1", ground.mtn, { bottom: 210 });
-  m.hill("m2", (x) => (x > PEAKS.reduce((a, p) => (Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a))[0] ? ground.mtn(x) : 210), { bottom: 210 });
-  for (const [p, h] of PEAKS) if (h > 33) for (let dy = 0; dy < 6; dy++) { const w = dy / 0.62; m.r("ms", p - w, 174 - h + dy, 2 * w + 1 - (dy > 4 ? r() * 3 : 0), 1); }
+  highlands(L, ground);
 
   // Garden city: towers wrapped in terraces, one rainbow spire, one tree tower.
   const city = L();
@@ -115,6 +111,7 @@ export function farmLayers(env) {
   const tipGlow = `<g style='${anim(T, "fl", 2)}'>${new Px().r("xK", 553, 70, 3, 2).svg()}</g>`;
   for (const [cx, cy, rr, c] of [[598, 104, 11, "c3"], [594, 100, 8, "c2"], [591, 97, 4, "c1"]]) city.disc(c, cx, cy, rr);
   for (let k = 0; k < 14; k++) city.r("c4", 589 + r() * 18, 96 + r() * 14);
+  terraces(L, TOWERS);
   glow(lit.svg() + tipGlow);
 
   // Wind turbines on the far ridge; two rotor sizes drawn once and reused.
@@ -137,6 +134,7 @@ export function farmLayers(env) {
   L().hill("h1", ground.far, { bottom: 230 }).hill("h2", (x) => ground.far(x) + 2, { bottom: 230 });
   const via = L().r("tk", 0, 188, 640, 3).r("tp", 0, 191, 640, 1);
   for (let x = 10; x < 640; x += 48) via.r("tp", x, 191, 3, 16);
+  viaduct(L);
   to("f");
   skyLife.train(ctx);
   to("s");
@@ -155,6 +153,7 @@ export function farmLayers(env) {
   // Near meadow, foreground ground, path, river, bridge.
   const g = L().hill("g2", ground.near, { bottom: 300 }).hill("g3", (x) => ground.near(x) + 1, { bottom: 300 });
   g.hill("g4", ground.fore, { bottom: 340 }).hill("g5", (x) => 331 + 2 * Math.sin(x / 30), { bottom: 352 }).r("g6", 0, 350, 640, 10);
+  meadow(L, ground);
   const path = L();
   for (let y = 238; y < 360; y += 2) { const [c, w] = ground.path(y); path.r("sd", c - w, y, 2 * w, 2).r("sd2", c + w - 1, y, 1, 2); }
   const river = L();
@@ -170,6 +169,7 @@ export function farmLayers(env) {
   for (let x = 298; x < 326; x += 3) br.r("w1", x, 274, 1, 7);
   br.r("w2", 296, 272, 30, 1).r("w2", 296, 271, 1, 3).r("w2", 325, 271, 1, 3).r("w2", 296, 281, 30, 1);
 
+  riverside(L, ground);
   waterworks(L());
 
   // Solar array.
@@ -198,30 +198,28 @@ export function farmLayers(env) {
     `<g opacity='.2'>${new Px().disc("xg", 297, 224, 6).svg()}</g>`);
 
   gutters(h);
+  homestead(L);
 
-  // Geodesic greenhouse: soil and plants are baked; the lilac grow light, glass and frame
-  // sit in the front layer so the light stays under the glass.
+  // Bake the greenhouse lattice and panes. A translucent grow light fades in at dusk.
   const gh = L();
   const R = 30, gx = 368, gy = 238;
   for (let dy = -R; dy <= 0; dy++) gh.r("g5", gx - Math.sqrt(R * R - dy * dy), gy + dy, 2 * Math.sqrt(R * R - dy * dy), 1);
   for (let i = 0; i < 18; i++) { const x = gx - 24 + r() * 48; gh.disc(i % 2 ? "g2" : "g1", x, gy - 3 - r() * 8, 2 + (r() * 3) | 0); }
   for (let i = 0; i < 14; i++) gh.r(["rd", "yl", "L", "K"][i % 4], gx - 22 + r() * 44, gy - 4 - r() * 12);
-  const grow = new Px();
-  for (let dy = -26; dy < 0; dy += 2) grow.r("xl", gx - Math.sqrt(26 * 26 - dy * dy), gy + dy, 2 * Math.sqrt(26 * 26 - dy * dy), 2);
-  F(`<g opacity='${(0.2 + 0.65 * li).toFixed(2)}'>${grow.svg()}</g>`);
   const glass = new Px();
   for (let dy = -R; dy <= 0; dy++) glass.r("gl", gx - Math.sqrt(R * R - dy * dy), gy + dy, 2 * Math.sqrt(R * R - dy * dy), 1);
-  F(`<g opacity='.42'>${glass.svg()}</g>`);
+  add(`<g opacity='.32'>${glass.svg()}</g>`);
   const fr = new Px();
   for (let dy = -R; dy <= 0; dy++) {
     const w = Math.sqrt(R * R - dy * dy);
     fr.r("gf", gx - w, gy + dy).r("gf", gx + w - 1, gy + dy);
     if (dy % 7 === 0) fr.r("gf", gx - w, gy + dy, 2 * w, 1);
   }
-  F(`<path class='gs' d='${[-0.66, -0.33, 0, 0.33, 0.66].map((k) => "M" + Array.from({ length: 11 }, (_, i) => { const dy = -R + i * 3; return `${Math.round(gx + k * Math.sqrt(R * R - dy * dy))} ${gy + dy}`; }).join("L")).join("")}'/>`);
+  add(`<path class='gs' d='${[-0.66, -0.33, 0, 0.33, 0.66].map((k) => "M" + Array.from({ length: 11 }, (_, i) => { const dy = -R + i * 3; return `${Math.round(gx + k * Math.sqrt(R * R - dy * dy))} ${gy + dy}`; }).join("L")).join("")}'/>`);
   fr.r("gf", gx - 3, gy - R - 2, 6, 2).r("gy", gx - R - 2, gy, 2 * R + 4, 2);
   for (let i = 0; i < 7; i++) fr.r("wt", gx - 18 + i * 2, gy - 22 + i);
-  F(fr.svg());
+  add(fr.svg());
+  glow("<path fill='#eab8f4' opacity='.46' d='M340 237a28 28 0 0 1 56 0z'/>");
 
   // Rainbow beehives.
   const hv = L();
@@ -259,9 +257,13 @@ export function farmLayers(env) {
 
   // Sunflowers, swaying.
   for (let i = 0; i < 6; i++) {
-    const x = 206 + i * 6, base = 298, hgt = 22 + (i % 3) * 4;
-    const s = new Px().r("g4", 0, -hgt, 1, hgt).r("g3", -2, -hgt / 2, 2, 1).r("g3", 1, -hgt / 2 + 3, 2, 1).disc("yl", 0, -hgt - 2, 3).r("br", -1, -hgt - 3, 2, 2);
-    F(`<g transform='translate(${x} ${base})'><g style='${anim(T, "sway", 4, { off: i * 0.5, steps: 8 })}'>${s.svg()}</g></g>`);
+    const x = 206 + i * 6, h = 22 + (i % 3) * 4;
+    if (i < 3) {
+      const stalk = new Px().r("g4", 0, -h, 1, h).r("g3", -2, -h / 2, 2, 1).r("g3", 1, -h / 2 + 3, 2, 1)
+        .disc("yl", 0, -h - 2, 3).r("br", -1, -h - 3, 2, 2);
+      defs.f.push(`<g id='sf${i}'>${stalk.svg()}</g>`);
+    }
+    F(`<g transform='translate(${x} 298)'><g style='${anim(T, "sway", 4, { off: i * 0.5, steps: 8 })}'><use href='#sf${i%3}'/></g></g>`);
   }
 
   // Raised beds.
@@ -277,6 +279,8 @@ export function farmLayers(env) {
   }
 
   pollinatorStrips(L());
+  garden(L);
+  village(ctx);
 
   // Foreground grass and wildflowers.
   const fg = L();

@@ -39,9 +39,9 @@ export function agentLayers(env) {
   const ctx = { T, kf: "" };
   const v = [];
   // 1 watering the bean bed
-  v.push(worker(env, 150, 298, { s: "s1", h: "r1", c: "L", l: "pt" }, new Px().r("gy", 152, 291, 4, 3).r("wa2", 157, 293), new Px().r("gy", 152, 292, 4, 3).r("wa2", 157, 295).r("wa2", 158, 297)));
+  v.push(worker(env, 150, 298, { s: "s1", h: "r1", c: "L", l: "pt", hat: "yl" }, new Px().r("gy", 152, 291, 4, 3).r("wa2", 157, 293), new Px().r("gy", 152, 292, 4, 3).r("wa2", 157, 295).r("wa2", 158, 297)));
   // 2 picking apples in the orchard
-  v.push(worker(env, 330, 228, { s: "s2", h: "r2", c: "P", l: "pt" }, new Px().r("s2", 331, 216, 1, 3).r("rd", 331, 215), new Px().r("s2", 329, 217, 1, 2).r("w3", 333, 222, 3, 2).r("rd", 334, 221)));
+  v.push(worker(env, 330, 228, { s: "s2", h: "r2", c: "P", l: "pt", hat: "rd" }, new Px().r("s2", 331, 216, 1, 3).r("rd", 331, 215), new Px().r("s2", 329, 217, 1, 2).r("w3", 333, 222, 3, 2).r("rd", 334, 221)));
   // 3 smoking the beehives
   v.push(worker(env, 432, 268, { s: "s3", h: "r3", c: "wt", l: "pt", hat: "wt" }, new Px().r("gy", 435, 262, 2, 3).r("wt", 436, 259).r("wt", 437, 257), new Px().r("gy", 435, 262, 2, 3).r("wt", 437, 258).r("wt", 438, 255)));
   // 4 hauling seedlings along the path

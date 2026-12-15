@@ -9,19 +9,19 @@ const deg = Math.PI / 180;
 // Screen position for alt/az (radians, az from south toward west). The view faces south.
 // Altitude is stretched near the horizon so distant hills only hide the first few degrees;
 // rise and set still happen at the real moment (alt 0 sits on the horizon line).
-export const project = (alt, az) => [320 + (az / deg / 120) * 320, alt > 0 ? HZ - (HZ - 6) * (alt / deg / 62) ** 0.45 : HZ - alt / deg * 4];
+export const project = (alt, az) => [320 + (az / deg / 120) * 320, alt > 0 ? HZ - (HZ - 6) * (alt / deg / 90) ** 0.45 : HZ - alt / deg * 4];
 
 // [sun altitude°, zenith, middle, horizon]
 const SKY = [
   [-90, "#060a1c", "#0a1330", "#121c40"],
   [-15, "#070c22", "#0e1838", "#18244c"],
   [-9, "#121a44", "#262f6a", "#4a4884"],
-  [-5, "#24326d", "#57599c", "#b0789a"],
-  [-1.5, "#3d54a0", "#9883bf", "#f2a48f"],
+  [-5, "#24326d", "#6856ad", "#ee849e"],
+  [-1.5, "#3d54a0", "#b17bc6", "#ff996d"],
   [2, "#5476bb", "#ae9bd0", "#ffc4a0"],
   [7, "#5e8ecf", "#a8c2e6", "#f6dcc6"],
-  [15, "#6a9fd8", "#a6cbea", "#e4eef0"],
-  [90, "#5a94d6", "#92bfe8", "#d2e7f0"],
+  [15, "#458edb", "#83cbec", "#ffedcd"],
+  [90, "#327cce", "#74c9ee", "#ffebc5"],
 ];
 
 export function skyColors(alt) {
@@ -77,14 +77,15 @@ export function skySvg({ date, lat, lng, sunPos, moonPos, T, wx, eclipse = { sol
     y += h;
   }
   bands[N - 1][1] += 220 - y;
+  // A single checker mask dithers every seam between sky bands.
+  defs.push("<pattern id='dots' width='4' height='2' patternUnits='userSpaceOnUse'><path fill='white' d='M0 0h1v1H0zM2 1h1v1H2z'/></pattern><mask id='fade'><path fill='url(#dots)' d='M0 0h640v220H0z'/></mask>");
+  const seams = new Px();
   bands.forEach(([by, bh, c], i) => {
     css.push(paint(`b${i}`, c));
     px.r(`b${i}`, 0, by, W, bh);
-    if (i > 0) {
-      defs.push(`<pattern id='d${i}' width='4' height='2' patternUnits='userSpaceOnUse'><path d='M0 0h1v1H0zM2 1h1v1H2z' class='b${i}'/></pattern>`);
-      fx.push(`<path fill='url(#d${i})' d='M0 ${by - 2}h${W}v2H0z'/>`);
-    }
+    if (i > 0) seams.r(`b${i}`, 0, by - 2, W, 2);
   });
+  fx.push(`<g mask='url(#fade)'>${seams.svg()}</g>`);
 
   const [sx, sy] = project(sunPos.alt, sunPos.az);
   const [mx, my] = project(moonPos.alt, moonPos.az);

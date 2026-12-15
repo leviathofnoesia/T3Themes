@@ -26,12 +26,12 @@ main:has(nav[aria-label="Issues breadcrumb"]){--nv:165,243,252}
 :where(main:has([data-draft-project-trigger],[data-workspace-area=pull-requests],nav[aria-label="Issues breadcrumb"]),[data-slot=dialog-popup],[data-slot=command-dialog-popup],[data-workspace-area=panel],[data-workspace-area=details]){--nt:var(--nv)}
 
 :where(main:has([data-workspace-area=pull-requests],nav[aria-label="Issues breadcrumb"]),[data-workspace-area=panel]) {
-  background:var(--ns,linear-gradient(160deg,rgba(var(--nv),.10),transparent 240px),#140f22c7)!important;
+  background:var(--ns,radial-gradient(ellipse 110% 320px at 0 0,rgba(var(--nv),.21),transparent),linear-gradient(155deg,#191127e0,#172c2bd6))!important;
   backdrop-filter:var(--nb,blur(5px) saturate(125%));
 }
 :is([data-slot=dialog-popup],[data-slot=command-dialog-popup])[role=dialog],
 :is([data-slot=popover-popup],[data-slot=menu-popup],[data-slot=select-popup],[data-slot=combobox-popup],[data-slot=autocomplete-popup]) {
-  background:var(--ns,linear-gradient(160deg,rgba(var(--nv),.08),transparent 160px),#23182eeb)!important;
+  background:var(--ns,radial-gradient(ellipse at top left,rgba(var(--nv),.16),transparent 62%),#23182ef2)!important;
   color:var(--np-text)!important;
   border:1px solid var(--np-divider)!important;
   box-shadow:0 12px 36px #08051180!important;
@@ -57,15 +57,15 @@ main:has(nav[aria-label="Issues breadcrumb"]) div:has(>header nav[aria-label="Is
 header:has(>nav[aria-label$=breadcrumb],>div>nav[aria-label$=breadcrumb]),
 header[class~="@container/usage-header"],
 [data-right-panel-tabbar]{
-  background:rgba(var(--nv),.07)!important;
+  background:linear-gradient(105deg,rgba(var(--nv),.16),rgba(var(--np4),.05))!important;
   border-bottom:1px solid var(--np-divider)!important;
 }
 [data-surface-subheader]{
   background:rgba(var(--nv),.035)!important;
   border-bottom:1px solid var(--np-divider)!important;
 }
-:where(main:has([data-draft-project-trigger],[data-workspace-area=pull-requests],nav[aria-label="Issues breadcrumb"]),[data-workspace-area=panel],[data-slot=dialog-popup]) h1{color:rgb(var(--nv))}
-main:has([data-draft-project-trigger]) [data-chat-composer-stack] h1{text-shadow:0 2px 8px #100b1d}
+:where(main:has([data-draft-project-trigger],[data-workspace-area=pull-requests],nav[aria-label="Issues breadcrumb"]),[data-workspace-area=panel],[data-slot=dialog-popup]) h1{color:var(--np-text)}
+main:has([data-draft-project-trigger]) [data-chat-composer-stack] h1{color:#fff9ed!important;text-shadow:0 1px 3px #170c26,0 2px 12px #170c26}
 [data-workspace-area=panel]{--background:transparent;--color-background:transparent;border-left:1px solid var(--np-divider)!important}
 [data-workspace-area=panel] nav[aria-label$=tabs]{border-bottom:1px solid var(--np-divider)!important}
 [data-workspace-area=settings-nav]{border-right:1px solid var(--np-divider)!important}
@@ -104,7 +104,7 @@ main:has([data-draft-project-trigger]) [data-chat-composer-stack] h1{text-shadow
 
 :is([data-pull-request-key],[data-issue-key]){
   border-radius:8px!important;
-  background:#f5e2ff0b!important;
+  background:linear-gradient(112deg,rgba(var(--nv),.09),transparent)!important;
   border:1px solid var(--np-divider)!important;
   &:hover{background:var(--np-hover)!important}
 }
@@ -117,15 +117,25 @@ main:has([data-draft-project-trigger]) [data-chat-composer-stack] h1{text-shadow
 }
 [data-slot=sidebar] :is([data-testid=sidebar-project-folder],[data-testid^=sidebar-row-]) svg.lucide:not([class*="text-"]){color:var(--np-focus)}
 :is([data-pull-request-key],[data-issue-key],[data-workspace-area=settings-nav] [data-slot=sidebar-menu-button],[data-slot=sidebar] :is([data-testid=sidebar-project-folder],li[data-thread-item]>[data-testid^=sidebar-row-]),[data-right-panel-tab-list] :is([role=tab],[data-active-tab])):is([aria-selected=true],[aria-current=page],[data-active=true],[data-selected=true],[data-active-tab=true]){
-  background:var(--np-selected)!important;
+  background:var(--ns,linear-gradient(110deg,rgba(var(--np1),.19),rgba(var(--np6),.09) 70%,rgba(var(--np4),.16)),var(--np-selected))!important;
   color:var(--np-text)!important;
   border-color:var(--np-selected-border)!important;
   box-shadow:inset 2px 0 var(--np-selected-border)!important;
 }
 [data-slot=toggle][data-pressed]{background:var(--np-selected)!important;color:var(--np-text)!important}
 
-[data-slot=settings-group]{background:#f5e2ff08!important;border:1px solid var(--np-divider)!important;border-radius:10px!important}
+[data-slot=settings-group]{background:linear-gradient(112deg,rgba(var(--nv),.075),transparent)!important;border:1px solid var(--np-divider)!important;border-radius:10px!important}
 [data-slot=settings-row]+[data-slot=settings-row]{border-top:1px solid var(--np-divider)!important}
+
+[data-slot=sidebar-footer] [data-slot=sidebar-menu] button:is(:hover,:focus-visible),
+[data-chat-composer-main-surface] button:enabled:hover {
+  background:var(--np-hover)!important;
+  color:var(--np-focus)!important;
+}
+[data-chat-composer-main-surface]:focus-within {
+  border-color:var(--np-focus)!important;
+  --np-glass-shadow:0 6px 22px #08051160,0 4px 16px #e879f933;
+}
 
 /* Match sidebar search to the fields in Settings and the workspace. */
 [data-slot=sidebar-group] div:has(>svg.lucide-search):is(:focus-within,:has(input:not(:placeholder-shown))){
@@ -150,3 +160,5 @@ main:not([data-slot]):has(>div>a[data-slot=button][href="/"]){
   & h1{color:var(--np-text);font-size:20px}
   & a[data-slot=button]{background:var(--np-focus)!important;color:#0d1c20!important}
 }
+
+[data-slot=composer-context-strip]{background:none!important;backdrop-filter:none!important;box-shadow:none!important;& button{background:var(--ns,#191127e0)!important;color:var(--np-text)!important;border-radius:9px;&:hover{color:var(--np-focus)!important}}}

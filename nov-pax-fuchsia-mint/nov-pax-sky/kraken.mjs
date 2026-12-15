@@ -1,3 +1,4 @@
+import { airshipFrame } from "./airship.mjs";
 // The "working" indicator in the chat timeline: a pixel kraken typing on a laptop (64×48 grid,
 // shown at 2×). tick.mjs ships it as --np-kraken; chrome.css draws it under the working timer.
 import { Px, paint, LINE_CSS } from "./px.mjs";
@@ -119,8 +120,9 @@ export function krakenFrame(i) {
 export const SHEET = { width: 640, height: 360 + 2 * 48, scale: 3 };
 export function sheetSvg(scene) {
   const img = (svg, x, y, w, h) => `<image href='data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}' x='${x}' y='${y}' width='${w}' height='${h}'/>`;
+  const ship = Array.from({ length: 4 }, (_, i) => img(airshipFrame(i), 512 + (i % 2) * 64, 360 + Math.floor(i / 2) * 48, 64, 48)).join("");
   const stills = Array.from({ length: KRAKEN_FRAMES }, (_, i) => img(krakenFrame(i), (i % 8) * 64, 360 + Math.floor(i / 8) * 48, 64, 48)).join("");
-  return `<svg xmlns='http://www.w3.org/2000/svg' width='${SHEET.width * SHEET.scale}' height='${SHEET.height * SHEET.scale}' viewBox='0 0 ${SHEET.width} ${SHEET.height}'>${img(scene, 0, 0, 640, 360)}${stills}</svg>`;
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='${SHEET.width * SHEET.scale}' height='${SHEET.height * SHEET.scale}' viewBox='0 0 ${SHEET.width} ${SHEET.height}'>${img(scene, 0, 0, 640, 360)}${stills}${ship}</svg>`;
 }
 // Steps the working indicator (chrome.css, 192×144 at 3×) through the stills in the sheet.
 export const krakenCss = () => `@keyframes npKr{${Array.from({ length: KRAKEN_FRAMES }, (_, i) => `${+((i * 100) / KRAKEN_FRAMES).toFixed(2)}%{background-position:-${(i % 8) * 192}px -${1080 + Math.floor(i / 8) * 144}px}`).join("")}}@media(prefers-reduced-motion:reduce){[data-timeline-row-kind=working] span::after,[data-timeline-row-kind=work-live]>div::after{animation:none!important}}`;

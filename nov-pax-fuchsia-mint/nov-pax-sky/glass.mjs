@@ -12,10 +12,10 @@
 // slope of that field, i.e. which way is "inward", in R (x) and G (y), with 0.5 meaning no shift.
 // Everything is in pixels, so a wide 60px-tall bubble bends as much at its edges as a big panel.
 const shift = (dx, dy, out, ch) =>
-  `<feOffset in='B' dx='${dx}' dy='${dy}' result='${out}0'/><feColorMatrix in='${out}0' values='${ch === "r" ? "0 0 0 1 0 0 0 0 0 0" : "0 0 0 0 0 0 0 0 1 0"} 0 0 0 0 0 0 0 0 0 1' result='${out}'/>`;
+  `<feOffset in='B' dx='${dx}' dy='${dy}'/><feColorMatrix values='${ch === "r" ? "0 0 0 1 0 0 0 0 0 0" : "0 0 0 0 0 0 0 0 1 0"} 0 0 0 0 0 0 0 0 0 1' result='${out}'/>`;
 const add = (x, y, out) => `<feComposite in='${x}' in2='${y}' operator='arithmetic' k2='1' k3='1' result='${out}'/>`;
 function lensMap(soft, reach) {
-  return `<feFlood flood-color='#fff' result='F'/><feGaussianBlur in='F' stdDeviation='${soft}' result='B'/>` +
+  return `<feFlood flood-color='#fff'/><feGaussianBlur stdDeviation='${soft}' result='B'/>` +
     shift(-reach, 0, "xl", "r") + shift(0, -reach, "yt", "g") + shift(reach, 0, "xr", "r") + shift(0, reach, "yb", "g") +
     add("xl", "yt", "p") + add("xr", "yb", "q0") +
     // map = (p + (1 - q)) / 2: above 0.5 near the left/top edges, below near the right/bottom.
@@ -29,8 +29,8 @@ function lensMap(soft, reach) {
 const SQUIRCLE = "0 0 0 0 .02 .1 .3 .47 .5 .53 .7 .9 .98 1 1 1 1";
 
 const channel = (scale, row, name) =>
-  `<feDisplacementMap in='SourceGraphic' in2='m' scale='${scale}' xChannelSelector='R' yChannelSelector='G' result='d${name}'/>` +
-  `<feColorMatrix in='d${name}' values='${row} 0 0 0 1 0' result='c${name}'/>`;
+  `<feDisplacementMap in='SourceGraphic' in2='m' scale='${scale}' xChannelSelector='R' yChannelSelector='G'/>` +
+  `<feColorMatrix values='${row} 0 0 0 1 0' result='c${name}'/>`;
 
 // One lens filter as a CSS url(). strength: displacement in px; soft/reach: how wide the bending band
 // along each edge is; spread: how far blue lags red (color split).
@@ -40,7 +40,7 @@ export function lens(id, strength, soft = 14, reach = 6, spread = 0.4) {
     channel(strength, "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0", "r") +
     channel(strength * (1 - spread / 2), "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0", "g") +
     channel(strength * (1 - spread), "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0", "b") +
-    `<feBlend in='cr' in2='cg' mode='screen' result='rg'/><feBlend in='rg' in2='cb' mode='screen'/></filter></svg>`;
+    `<feBlend in='cr' in2='cg' mode='screen'/><feBlend in2='cb' mode='screen'/></filter></svg>`;
   // Only % and # need escaping inside a quoted CSS url(); the fragment picks the filter.
   return `url("data:image/svg+xml,${f.replace(/%/g, "%25").replace(/#/g, "%23")}#${id}")`;
 }
@@ -99,7 +99,18 @@ export function glassCss() {
   const MEDIUM = `${MSG},[data-thread-details-card]`;
   const GLASS = `${THICK},${MEDIUM}`;
   const ROWS = "[data-slot=sidebar] :is(li[data-thread-item]>[data-testid^=sidebar-row-],[data-testid=sidebar-project-folder])";
-  const back = (l, b) => `backdrop-filter:var(--nb,var(${l}) blur(var(--np-glass-blur,${b}px)) saturate(170%) brightness(var(--np-backdrop-light,.78)) contrast(var(--np-backdrop-contrast,.92)))!important`;
+  const back = (l, b) => `backdrop-filter:var(--nb,var(${l}) blur(var(--np-glass-blur,${b}px)) saturate(170%) brightness(var(--np-backdrop-light,.85)) contrast(var(--np-backdrop-contrast,.92)))!important`;
+  // Jewel glass: the fill is the surface's own hue (--nt), bright at the top-left and deeper at the
+  // bottom-right, so a bubble reads as colored glass rather than a grey panel with a tint.
+  // Light mode raises both lightness stops (--nj1/--nj2) and the same rule turns pastel.
+  const jewel = "linear-gradient(150deg,oklch(from rgb(var(--nt)) var(--nj1,.6) calc(c*1.5) h/var(--na,.7)),oklch(from rgb(var(--nt)) var(--nj2,.44) calc(c*1.2) h/var(--na,.76)) 75%)";
+  // Each message gets one of the six rainbow hues from a character of its id: the last one for
+  // UUID ids, the one before "%3At" for provider ids, which all end in "%3Atext%3A0" or
+  // "%3Athinking%3A1". The second pass comes later so it wins on provider ids, which also end in 0 or 1.
+  // UUIDs are hex, so the first pass only needs 0-f, and its sixth hue is the default --nt (chrome.css).
+  const pass = (chars, hues, sel) => hues.map((n) => `${[...chars].filter((_, i) => i % 6 === n - 1).map(sel).join(",")}{--nt:var(--np${n})}`).join("");
+  const rainbow = pass("0123456789abcdef", [1, 2, 3, 4, 5], (c) => `[data-message-id$="${c}" i]`) +
+    pass("0123456789abcdefghijklmnopqrstuvwxyz", [1, 2, 3, 4, 5, 6], (c) => `[data-message-id*="${c}%3At" i]`);
   // T3 fades the chat scroller's top and bottom with a mask. Any mask makes that element a backdrop
   // root, so every message bubble's backdrop-filter only saw the (transparent) scroller and the glass
   // did nothing: no blur, no bend. Dropping the mask lets the bubbles see the scene behind them.
@@ -110,7 +121,9 @@ export function glassCss() {
     // transition is actually running, so the glass works and the animation still captures it.
     ':root:not(:active-view-transition) [style*="t3-mobile-composer"]{view-transition-name:none!important}' +
     `:is(${THICK}){${back("--nlt", 2)}}:is(${MEDIUM}){${back("--nlf", 1.5)}}:is(${ROWS}){${back("--nlr", 1.5)}}` +
-    `:is(${GLASS}){background:var(--ns,var(--np-glass-fill,linear-gradient(145deg,rgba(var(--nt),.14),rgba(var(--nt),.05) 64%),#100c22a6))!important}` +
+    `:is(${GLASS}){background:var(--ns,var(--np-glass-fill,${jewel}))!important}` + rainbow +
+    `:is(${MSG}){border-color:oklch(from rgb(var(--nt)) .9 calc(c*.8) h/.6)!important;text-shadow:0 1px 2px oklch(from rgb(var(--nt)) .2 .05 h/var(--nts,.6))}` +
+    "[data-chat-header]{--np-glass-fill:linear-gradient(110deg,rgba(var(--np1),.2),rgba(var(--np6),.13) 55%,rgba(var(--np4),.2)),#191127e0;--np-glass-rim:linear-gradient(110deg,#f0abfc80,transparent 46%,#6ee7b780)}" +
     // A top edge and a short shadow establish the glass above the scene.
     `:is(${GLASS}){box-shadow:var(--np-glass-shadow,inset 0 1px 0 #ffffff40,0 7px 22px #02091448)!important;` +
     // The rim is a separate reflection layer. app-region:initial matters:

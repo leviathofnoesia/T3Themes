@@ -27,6 +27,7 @@ export function track(ctx, name, d, pts) {
 export function person(p, x, y, { s = "s1", h = "r1", c = "K", l = "pt", hat } = {}, legs = 0) {
   const t = y - 10;
   p.r(h, x - 1, t, 3, 1).r(s, x - 1, t + 1, 3, 3).r(h, x - 2, t + 1, 1, 2).r(c, x - 2, t + 4, 5, 3).r(s, x - 2, t + 7).r(s, x + 2, t + 7).r(l, x - 1, t + 7, 3, 1);
+  p.r(h, x+1, t+2).r(l, x-1, t+5, 1, 2).r(l, x+1, t+5, 1, 2);
   if (legs === 0) p.r(l, x - 1, t + 8, 1, 2).r(l, x + 1, t + 8, 1, 2);
   if (legs === 1) p.r(l, x - 2, t + 8, 1, 2).r(l, x + 2, t + 8, 1, 2);
   if (hat) p.r(hat, x - 3, t, 7, 1).r(hat, x - 1, t - 1, 3, 1);
@@ -55,6 +56,7 @@ export function skyLife(ctx) {
     for (const [cx, rr] of puffs) c.disc("cs", Math.round(cx), Math.round(-rr * 0.5), Math.round(rr), 2);
     for (const [cx, rr] of puffs) c.disc("cl", Math.round(cx - 1), Math.round(-rr * 0.5 - 2), Math.round(rr - 1), 2);
     c.r("cb", -w / 2 + 4, Math.max(3, w / 9) - 1, w - 8, 1);
+    c.r("cl",-w/2-6,0,10,2).r("cs",w/2-3,2,12,2).r("cb",-w/3,6,14,1);
     ctx.defs.push(`<g id='c${i}'>${c.svg()}</g>`);
   }
   const n = Math.round((wx.cover / 100) * 9);
@@ -64,12 +66,6 @@ export function skyLife(ctx) {
     const flip = r() < 0.5 ? " transform='scale(-1 1)'" : "";
     if (i < n) add(`<g transform='translate(0 ${y.toFixed(0)})'><g style='${anim(T, "dr", P, { off: off * P, steps: P / 4, dir: wx.east ? "" : "reverse" })}'><use href='#c${i % 3}'${flip}/></g></g>`);
   }
-  // Rainbow airship.
-  const a = new Px();
-  for (let dy = -5; dy < 5; dy++) { const h = Math.round(16 * Math.sqrt(1 - ((dy + 0.5) / 5) ** 2)); a.r(RB[Math.floor(((dy + 5) / 10) * 6)], -h, dy, 2 * h, 1); }
-  a.r("tp", -19, -4, 3, 3).r("tp", -19, 1, 3, 3).r("wt", -4, 6, 9, 3).r("tw", -2, 7, 1, 1).r("tw", 1, 7, 1, 1).r("gy", -1, 5, 1, 1).r("gy", 3, 5, 1, 1);
-  const lights = `<g opacity='${env.li.toFixed(2)}'>${new Px().r("xw", -2, 7).r("xw", 1, 7).r("xP", 15, 0).svg()}</g>`;
-  add(`<g transform='translate(0 56)'><g style='${anim(T, "dr", 1800, { off: 700, steps: 900 })}'>${a.svg()}${lights}</g></g>`);
   if (!env.day) return;
   // A flock heading west → east (grounded by storms), and the kite over the flower field when it's breezy and dry.
   if (!wx.storm && wx.rain < 2) {
